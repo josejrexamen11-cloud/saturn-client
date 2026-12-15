@@ -1,10 +1,10 @@
 use mod_api::*;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 #[derive(Default)]
 struct Saturn {
-    editor_open: AtomicBool,
+    editor_open: Arc<AtomicBool>,
     editor_mapping: OnceLock<ModKeyMappingRef>,
 }
 
@@ -48,7 +48,7 @@ impl Hooks for Saturn {
             "saturn:client_hud".into(),
             GuiLayerPlacement::Above("minecraft:hotbar".into()),
             Box::new({
-                let editor_open = &self.editor_open;
+                let editor_open = Arc::clone(&self.editor_open);
                 move |host, draw| {
                     if host.hud_mode() != HudMode::AllVisible {
                         return;
