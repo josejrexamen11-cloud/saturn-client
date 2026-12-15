@@ -1,0 +1,54 @@
+name: SATURN Sunrise SDK check
+
+on:
+  push:
+    paths:
+      - "saturn/**"
+      - ".github/workflows/sunrise-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saturn-sunrise-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install official Sunrise mod tool
+        run: cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod
+
+      - name: Generate the pinned native project manifest once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f saturn/sunrise-mod.toml ]; then
+            cargo sunrise-mod new /tmp/saturn-scaffold --template native
+            mkdir -p saturn
+            cp /tmp/saturn-scaffold/sunrise-mod.toml saturn/sunrise-mod.toml
+            cp /tmp/saturn-scaffold/Cargo.toml saturn/Cargo.toml
+          fi
+
+      - name: Check SATURN against its pinned Sunrise SDK
+        working-directory: saturn
+        run: cargo sunrise-mod check
+
+      - name: Commit generated SDK pin
+        if: success()
+        run: |
+          if [ -n "$(git status --porcelain saturn/sunrise-mod.toml saturn/Cargo.toml)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add saturn/sunrise-mod.toml saturn/Cargo.toml
+            git commit -m "Add generated Sunrise 26.3 native mod pin"
+            git push
+          fi
