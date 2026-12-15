@@ -1,0 +1,13 @@
+id = "saturn_client"
+name = "SATURN Client"
+version = "0.1.0"
+description = "An original Feather-inspired HUD and client-side quality-of-life mod for Sunrise 26.3."
+authors = ["Jose Jr Examen"]
+api = "0.2"
+side = "client"
+capabilities = []
+
+[native]
+game = "26.3"
+sunrise = "ed6772e21188a0de95d38e5f0796c8e330552341"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
