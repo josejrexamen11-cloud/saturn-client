@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -f saturn/sunrise-mod.toml ]; then
-            cargo sunrise-mod new /tmp/saturn-scaffold --template native
+            cargo sunrise-mod new /tmp/saturn-scaffold --template native --sunrise 94256510f74e6843754e0a93fd9e4da7e45b1056
             mkdir -p saturn
             cp /tmp/saturn-scaffold/sunrise-mod.toml saturn/sunrise-mod.toml
             cp /tmp/saturn-scaffold/Cargo.toml saturn/Cargo.toml
